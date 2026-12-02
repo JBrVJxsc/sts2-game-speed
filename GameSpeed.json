@@ -1,0 +1,12 @@
+{
+  "id": "GameSpeed",
+  "name": "Game Speed",
+  "author": "laonawuli",
+  "description": "Adds a Game Speed selector (1x to 5x) under Fast Mode in Settings. Speeds up the whole game uniformly without skipping or reordering anything.",
+  "version": "v1.0.0",
+  "min_game_version": "0.113.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false
+}

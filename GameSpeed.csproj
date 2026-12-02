@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GameSpeed</AssemblyName>
+    <RootNamespace>GameSpeed</RootNamespace>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Version>1.0.0</Version>
+    <Authors>laonawuli</Authors>
+    <Company>laonawuli</Company>
+    <Product>Game Speed</Product>
+
+    <!-- Reproducible output with no local paths baked in. -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+    <DebugType>portable</DebugType>
+
+    <!-- Folder holding sts2.dll, GodotSharp.dll and 0Harmony.dll. These are the game's own files and are never
+         committed; copy them into ./lib (gitignored) or pass -p:Sts2DataDir=<data_sts2_* folder>. -->
+    <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(MSBuildThisFileDirectory)lib</Sts2DataDir>
+
+    <!-- Normally set by Godot.NET.Sdk. GodotProjectDir is the root [ScriptPath("res://...")] paths are computed
+         from. GodotPluginsInitializer is disabled because it emits the engine's own game entry point
+         (godotsharp_game_main_init), which belongs to the game executable, never to a mod. -->
+    <GodotProjectDir>$(MSBuildThisFileDirectory)</GodotProjectDir>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+  </PropertyGroup>
+
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(Sts2DataDir)/sts2.dll')"
+           Text="sts2.dll not found in '$(Sts2DataDir)'. Copy sts2.dll, GodotSharp.dll and 0Harmony.dll from the game's data_sts2_* folder into ./lib, or pass -p:Sts2DataDir=&lt;that folder&gt;." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(Sts2DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(Sts2DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(Sts2DataDir)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Emits the [ScriptPath] / method-dispatch glue Godot needs to call overrides such as _Ready and _GuiInput
+         on our C# node class. Pinned to the version the game itself was built with (sts2.deps.json). It is an
+         analyzer only; nothing from it ships in the output. -->
+    <PackageReference Include="Godot.SourceGenerators" Version="4.5.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Include="GameSpeed.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

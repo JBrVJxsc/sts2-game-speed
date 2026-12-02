@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Engine-free sources only. Strings.cs reads LocManager.Instance.Language; LocManagerStub.cs supplies it. -->
+    <Compile Include="../src/SpeedSteps.cs" Link="SpeedSteps.cs" />
+    <Compile Include="../src/SpeedSettings.cs" Link="SpeedSettings.cs" />
+    <Compile Include="../src/Strings.cs" Link="Strings.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>
